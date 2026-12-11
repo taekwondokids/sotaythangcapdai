@@ -546,7 +546,7 @@
                   </div>
 
                   <div class="relative pl-8 space-y-3">
-                    <div class="absolute left-[11px] top-3 bottom-3 w-[2px] bg-purple-200"></div>
+                    <div class="absolute left-[11px] top-3 bottom-5 w-[2px] bg-purple-200"></div>
 
                     <div class="relative flex items-start gap-2.5">
                       <div class="absolute -left-8 top-0.5 w-6 h-6 rounded-full bg-purple-600 text-white font-bold text-xs flex items-center justify-center shrink-0 z-10 shadow-sm">1</div>
@@ -556,13 +556,13 @@
                       </div>
                     </div>
 
-                    <div class="relative flex items-start gap-2.5">
-                      <div class="absolute -left-8 top-0.5 w-6 h-6 rounded-full bg-fuchsia-500 text-white font-bold text-xs flex items-center justify-center shrink-0 z-10 shadow-sm">2</div>
+                    <div class="relative flex items-center gap-2.5">
+                      <div class="absolute -left-8 top-1.5 w-6 h-6 rounded-full bg-fuchsia-500 text-white font-bold text-xs flex items-center justify-center shrink-0 z-10 shadow-sm">2</div>
                       <div class="w-full">
                         <a href="https://drive.google.com/drive/folders/1ZSRtHsiTSMWbdmMzS3OfWPleQ50WJNCu?usp=drive_link"
                            target="_blank"
                            rel="noopener noreferrer"
-                           class="inline-flex items-center gap-1.5 bg-purple-100/80 hover:bg-purple-200/80 text-purple-900 font-bold text-xs px-3.5 py-2 rounded-xl border border-purple-300 shadow-xs transition active:scale-95">
+                           class="inline-flex items-center gap-2 bg-purple-100/75 hover:bg-purple-200/80 text-purple-900 font-bold text-xs px-4 py-2.5 rounded-xl border border-purple-300/90 shadow-xs transition active:scale-95">
                           <span>📸</span>
                           <span>Xem & tải Ảnh Võ sinh tại đây</span>
                         </a>
@@ -1468,112 +1468,4 @@
     }
 
     /* TRA CỨU VÕ SINH — API CONFIG */
-    const CHECKIN_API_URL = 'https://script.google.com/macros/s/AKfycbzlbM4KGw-O6rz3tsM8D2T9xjhp8a7KqwQ0PvoPDbdQQSx5m2RmSvQXRZf3Un6DvWe1KQ/exec';
-    const CHECKIN_API_KEY = '0ba148c410fd4833896f29a2d0f42015';
-
-    function escapeHtml(v) {
-      return String(v == null ? '' : v)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function showSearchBox(html) {
-      const box = document.getElementById('searchResult');
-      if (!box) return;
-      box.innerHTML = html;
-      box.classList.remove('hidden');
-    }
-
-    function searchNotice(text, tone) {
-      const color = tone === 'error'
-        ? 'bg-red-50 text-red-800 border-red-200'
-        : 'bg-slate-50 text-slate-600 border-slate-200';
-      return `<div class="p-2.5 rounded-lg border text-xs font-semibold text-center ${color}">${escapeHtml(text)}</div>`;
-    }
-
-    function renderCandidateCard(c) {
-      const daCheckIn = c.trangThai === 'Đã check-in';
-      const trangThai = daCheckIn
-        ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-1.5 py-0.5 rounded">Đã check-in</span>`
-        : `<span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 py-0.5 rounded">Chưa check-in</span>`;
-
-      return `
-        <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 mb-2">
-          <div class="flex justify-between items-start border-b border-slate-200 pb-1.5 mb-1.5 gap-2">
-            <div class="min-w-0">
-              <span class="text-[10px] text-slate-500 uppercase font-semibold">Võ sinh:</span>
-              <h3 class="font-bold text-blue-900 text-xs break-words">${escapeHtml(c.hoTen)}</h3>
-            </div>
-            <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0">
-              ${escapeHtml(c.capDuThi || 'Chưa xếp')}
-            </span>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5 text-xs">
-            <div class="col-span-2 bg-emerald-50 text-emerald-900 p-1.5 rounded border border-emerald-200">
-              🎫 <strong>SBD:</strong> <span class="font-bold">${escapeHtml(c.sbd || 'Chưa có')}</span>
-            </div>
-            <div>🥋 <strong>Sân thi:</strong> <span class="font-bold">${escapeHtml(c.sanThi || 'Chưa xếp')}</span></div>
-            <div>👤 <strong>Giới tính:</strong> ${escapeHtml(c.gioiTinh || '-')}</div>
-            <div class="col-span-2 flex items-center gap-1.5">
-              <strong>Trạng thái:</strong> ${trangThai}
-            </div>
-            <div class="col-span-2 text-blue-800 bg-blue-50 p-1.5 rounded">
-              🪑 <strong>Vị trí PH:</strong> Khán đài Tầng 4 - Cung Thiếu nhi
-            </div>
-          </div>
-        </div>`;
-    }
-
-    function handleSearch(e) {
-      e.preventDefault();
-      const input = document.getElementById('searchInput');
-      if (!input) return;
-
-      const query = input.value.trim();
-      if (!query) return;
-
-      if (!CHECKIN_API_URL || !CHECKIN_API_KEY) {
-        showSearchBox(searchNotice('Chức năng tra cứu chưa được cấu hình. Vui lòng liên hệ Ban tổ chức.', 'error'));
-        return;
-      }
-      if (query.length < 2) {
-        showSearchBox(searchNotice('Vui lòng nhập ít nhất 2 ký tự.', 'error'));
-        return;
-      }
-
-      showSearchBox(searchNotice('Đang tra cứu...'));
-
-      const url = CHECKIN_API_URL
-        + (CHECKIN_API_URL.indexOf('?') !== -1 ? '&' : '?')
-        + 'action=search&q=' + encodeURIComponent(query)
-        + '&key=' + encodeURIComponent(CHECKIN_API_KEY);
-
-      fetch(url)
-        .then(r => r.json())
-        .then(res => {
-          if (!res || res.status !== 'success') {
-            showSearchBox(searchNotice((res && res.message) || 'Không tra cứu được.', 'error'));
-            return;
-          }
-          if (!res.data || res.data.length === 0) {
-            showSearchBox(searchNotice('Không tìm thấy võ sinh nào khớp với "' + query + '".'));
-            return;
-          }
-
-          let html = '';
-          if (res.data.length > 1) {
-            html += `<div class="text-[11px] font-bold text-slate-500 mb-1.5">Tìm thấy ${res.data.length} kết quả:</div>`;
-          }
-          html += res.data.map(renderCandidateCard).join('');
-          if (res.truncated) {
-            html += searchNotice('Còn nhiều kết quả khác. Hãy nhập cụ thể hơn (ví dụ: đúng số báo danh).');
-          }
-          showSearchBox(html);
-        })
-        .catch(err => {
-          showSearchBox(searchNotice('Lỗi kết nối: ' + (err.message || err), 'error'));
-        });
-    }
-  </script>
-</body>
-</html>
+    const CHECKIN_API_URL = '
