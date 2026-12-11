@@ -333,7 +333,7 @@
               <div onclick="openMapLightbox()" class="group relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center min-h-[200px] cursor-zoom-in shadow-sm">
                 <img 
                   id="floorplan-img"
-                  src="sơ đồ.png" 
+                  src="sơ đồ.png?v=20261211" 
                   alt="Sơ đồ Nhà thi đấu Tầng 4" 
                   class="w-full h-auto object-contain transition-transform duration-200 group-hover:scale-[1.01]" 
                   onload="handleFloorplanLoad(this)"
@@ -538,11 +538,36 @@
                   <div class="w-1.5 h-1.5 rounded-full bg-purple-600"></div>
                 </div>
                 
-                <div class="bg-purple-50/50 border border-purple-200 rounded-xl p-3.5 shadow-sm">
-                  <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                <div class="bg-purple-50/50 border border-purple-200 rounded-xl p-3.5 shadow-sm space-y-3">
+                  <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5 flex-wrap border-b border-purple-200/60 pb-2">
                     <span class="text-purple-700 font-extrabold bg-purple-100 px-2 py-0.5 rounded text-[11px]">11:30</span>
                     <span class="text-purple-400">·</span>
                     <span class="uppercase tracking-wide text-purple-950 font-extrabold">Kết thúc bài thi & Bế mạc</span>
+                  </div>
+
+                  <div class="relative pl-8 space-y-3">
+                    <div class="absolute left-[11px] top-3 bottom-3 w-[2px] bg-purple-200"></div>
+
+                    <div class="relative flex items-start gap-2.5">
+                      <div class="absolute -left-8 top-0.5 w-6 h-6 rounded-full bg-purple-600 text-white font-bold text-xs flex items-center justify-center shrink-0 z-10 shadow-sm">1</div>
+                      <div class="w-full">
+                        <h4 class="font-bold text-purple-950 text-xs">Tổng kết & Lưu giữ khoảnh khắc</h4>
+                        <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">Kỳ thi bế mạc lúc 11:30. Phụ huynh truy cập đường link bên dưới để xem và tải ảnh võ sinh tại Kỳ thi.</p>
+                      </div>
+                    </div>
+
+                    <div class="relative flex items-start gap-2.5">
+                      <div class="absolute -left-8 top-0.5 w-6 h-6 rounded-full bg-fuchsia-500 text-white font-bold text-xs flex items-center justify-center shrink-0 z-10 shadow-sm">2</div>
+                      <div class="w-full">
+                        <a href="https://drive.google.com/drive/folders/1ZSRtHsiTSMWbdmMzS3OfWPleQ50WJNCu?usp=drive_link"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 bg-purple-100/80 hover:bg-purple-200/80 text-purple-900 font-bold text-xs px-3.5 py-2 rounded-xl border border-purple-300 shadow-xs transition active:scale-95">
+                          <span>📸</span>
+                          <span>Xem & tải Ảnh Võ sinh tại đây</span>
+                        </a>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1187,7 +1212,8 @@
       img.onerror = null;
     }
 
-    /* XỬ LÝ TẢI ẢNH SƠ ĐỒ (UNICODE NFC/NFD + DÒ TÌM TỰ ĐỘNG GITHUB API) & LIGHTBOX */
+    /* XỬ LÝ TẢI ẢNH SƠ ĐỒ MỚI (CACHE-BUSTING + UNICODE NFC/NFD + DÒ TÌM TỰ ĐỘNG GITHUB API) */
+    const FLOORPLAN_CACHE_VERSION = '20261211';
     let floorplanAttempt = 0;
     let floorplanReady = false;
 
@@ -1199,16 +1225,17 @@
 
     async function handleFloorplanError(img) {
       const baseName = 'sơ đồ';
+      const v = '?v=' + FLOORPLAN_CACHE_VERSION;
       const candidates = [
-        encodeURI(baseName.normalize('NFC') + '.png'),
-        encodeURI(baseName.normalize('NFD') + '.png'),
-        baseName + '.PNG',
-        encodeURI(baseName.normalize('NFD') + '.PNG'),
-        'Sơ đồ.png',
-        'SƠ ĐỒ.PNG',
-        baseName + '.jpg',
-        baseName + '.jpeg',
-        baseName + '.webp'
+        encodeURI(baseName.normalize('NFC') + '.png') + v,
+        encodeURI(baseName.normalize('NFD') + '.png') + v,
+        baseName + '.PNG' + v,
+        encodeURI(baseName.normalize('NFD') + '.PNG') + v,
+        'Sơ đồ.png' + v,
+        'SƠ ĐỒ.PNG' + v,
+        baseName + '.jpg' + v,
+        baseName + '.jpeg' + v,
+        baseName + '.webp' + v
       ];
 
       if (floorplanAttempt < candidates.length) {
@@ -1219,14 +1246,14 @@
         }
       }
 
-      // Tự động dò tìm tệp trong thư mục gốc nếu đang chạy trên GitHub Pages
+      // Tự động dò tìm tệp mới trong thư mục gốc và gắn mã SHA chống cache nếu đang chạy trên GitHub Pages
       if (floorplanAttempt === candidates.length && window.location.hostname.endsWith('.github.io')) {
         floorplanAttempt++;
         try {
           const owner = window.location.hostname.split('.')[0];
           const repo = window.location.pathname.split('/').filter(Boolean)[0];
           if (owner && repo) {
-            const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
+            const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/?t=${Date.now()}`);
             if (res.ok) {
               const files = await res.json();
               const imageFiles = files.filter(f => f.type === 'file' && /\.(png|jpe?g|webp|gif)$/i.test(f.name));
@@ -1234,7 +1261,8 @@
                 /sơ\s*đồ|so\s*do|sodo|map|tang\s*4|tầng\s*4/i.test(f.name.normalize('NFC'))
               );
               if (matched && matched.name) {
-                img.src = encodeURI(matched.name);
+                const shaTag = matched.sha ? `?v=${matched.sha.slice(0, 8)}` : v;
+                img.src = encodeURI(matched.name) + shaTag;
                 return;
               }
               if (imageFiles.length > 0) {
