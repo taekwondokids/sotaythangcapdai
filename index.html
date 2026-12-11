@@ -318,13 +318,32 @@
             </div>
           </div>
 
+          <!-- SUBTAB: SƠ ĐỒ & TIỆN ÍCH -->
           <div id="sub-tab-map" class="hidden space-y-4 fade-in">
             <div>
-              <h3 class="font-bold text-slate-800 text-xs mb-2 flex items-center gap-1">
-                <i data-lucide="layout" class="w-4 h-4 text-blue-600"></i> Sơ đồ Nhà thi đấu Tầng 4
-              </h3>
-              <div class="rounded-lg overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center min-h-[200px]">
-                <img src="sơ đồ.png" alt="Sơ đồ Nhà thi đấu Tầng 4" class="w-full h-auto object-cover" />
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="font-bold text-slate-800 text-xs flex items-center gap-1">
+                  <i data-lucide="layout" class="w-4 h-4 text-blue-600"></i> Sơ đồ Nhà thi đấu Tầng 4
+                </h3>
+                <span id="map-zoom-badge" class="hidden text-[10px] text-blue-700 bg-blue-50 border border-blue-200 font-semibold px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <i data-lucide="maximize-2" class="w-3 h-3"></i> Chạm để phóng to
+                </span>
+              </div>
+
+              <div onclick="openMapLightbox()" class="group relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center min-h-[200px] cursor-zoom-in shadow-sm">
+                <img 
+                  id="floorplan-img"
+                  src="sơ đồ.png" 
+                  alt="Sơ đồ Nhà thi đấu Tầng 4" 
+                  class="w-full h-auto object-contain transition-transform duration-200 group-hover:scale-[1.01]" 
+                  onload="handleFloorplanLoad(this)"
+                  onerror="handleFloorplanError(this)"
+                />
+                <div id="floorplan-fallback" class="hidden p-4 text-center space-y-1.5 text-slate-500">
+                  <i data-lucide="image-off" class="w-6 h-6 mx-auto text-slate-400"></i>
+                  <p class="text-xs font-bold text-slate-700">Chưa tải được ảnh "sơ đồ.png"</p>
+                  <p class="text-[11px] leading-snug">Vui lòng kiểm tra tệp <strong>sơ đồ.png</strong> nằm cùng thư mục với <strong>index.html</strong> trên GitHub và chờ 1–2 phút để hệ thống cập nhật.</p>
+                </div>
               </div>
             </div>
 
@@ -1092,6 +1111,20 @@
 
     </main>
 
+    <!-- LIGHTBOX PHÓNG TO SƠ ĐỒ TẦNG 4 -->
+    <div id="mapLightbox" onclick="closeMapLightbox()" class="hidden fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-xs flex flex-col justify-between p-4 fade-in">
+      <div class="flex items-center justify-between text-white">
+        <span class="text-xs font-bold uppercase tracking-wider">Sơ đồ Nhà thi đấu Tầng 4</span>
+        <button onclick="closeMapLightbox()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1.5 rounded-full">
+          ✕ Đóng
+        </button>
+      </div>
+      <div class="flex-1 flex items-center justify-center overflow-auto my-3" onclick="event.stopPropagation()">
+        <img id="lightbox-floorplan-img" src="" alt="Sơ đồ Nhà thi đấu Tầng 4 phóng to" class="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl bg-white" />
+      </div>
+      <p class="text-center text-[11px] text-slate-300">Dùng hai ngón tay để phóng to chi tiết vị trí sân thi & khán đài</p>
+    </div>
+
     <!-- 3. THANH ĐIỀU HƯỚNG ĐÁY CỐ ĐỊNH -->
     <nav class="fixed bottom-0 left-0 right-0 max-w-md md:max-w-2xl lg:max-w-3xl mx-auto bg-white border-t border-slate-200 flex justify-between items-center px-1 py-2 z-50 shadow-lg safe-area-bottom">
       
@@ -1132,6 +1165,58 @@
       if (btn) {
         btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       }
+    }
+
+    /* XỬ LÝ TẢI ẢNH SƠ ĐỒ & LIGHTBOX PHÓNG TO */
+    let floorplanAttempt = 0;
+    let floorplanReady = false;
+
+    function handleFloorplanLoad(img) {
+      floorplanReady = true;
+      const badge = document.getElementById('map-zoom-badge');
+      if (badge) badge.classList.remove('hidden');
+    }
+
+    function handleFloorplanError(img) {
+      const baseName = 'sơ đồ';
+      const candidates = [
+        encodeURI(baseName.normalize('NFC') + '.png'),
+        encodeURI(baseName.normalize('NFD') + '.png'),
+        baseName + '.PNG',
+        encodeURI(baseName.normalize('NFD') + '.PNG'),
+        'Sơ đồ.png',
+        baseName + '.jpg',
+        baseName + '.jpeg'
+      ];
+
+      if (floorplanAttempt < candidates.length) {
+        const nextSrc = candidates[floorplanAttempt++];
+        if (img.getAttribute('src') !== nextSrc) {
+          img.src = nextSrc;
+          return;
+        }
+      }
+
+      img.onerror = null;
+      img.classList.add('hidden');
+      const fallback = document.getElementById('floorplan-fallback');
+      if (fallback) fallback.classList.remove('hidden');
+    }
+
+    function openMapLightbox() {
+      if (!floorplanReady) return;
+      const srcImg = document.getElementById('floorplan-img');
+      const targetImg = document.getElementById('lightbox-floorplan-img');
+      const lightbox = document.getElementById('mapLightbox');
+      if (srcImg && targetImg && lightbox) {
+        targetImg.src = srcImg.currentSrc || srcImg.src;
+        lightbox.classList.remove('hidden');
+      }
+    }
+
+    function closeMapLightbox() {
+      const lightbox = document.getElementById('mapLightbox');
+      if (lightbox) lightbox.classList.add('hidden');
     }
 
     function toggleHotlineDropdown(e) {
