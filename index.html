@@ -273,7 +273,7 @@
               </p>
 
               <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 mb-3 shadow-sm">
-                <img src="đường di chuyển.png" alt="Sơ đồ đường di chuyển" class="w-full h-auto object-cover max-h-[260px]" />
+                <img src="đường di chuyển.png" alt="Sơ đồ đường di chuyển" onerror="handleUnicodeImgError(this, 'đường di chuyển')" class="w-full h-auto object-cover max-h-[260px]" />
               </div>
 
               <div class="route-row drive">
@@ -342,7 +342,7 @@
                 <div id="floorplan-fallback" class="hidden p-4 text-center space-y-1.5 text-slate-500">
                   <i data-lucide="image-off" class="w-6 h-6 mx-auto text-slate-400"></i>
                   <p class="text-xs font-bold text-slate-700">Chưa tải được ảnh "sơ đồ.png"</p>
-                  <p class="text-[11px] leading-snug">Vui lòng kiểm tra tệp <strong>sơ đồ.png</strong> nằm cùng thư mục với <strong>index.html</strong> trên GitHub và chờ 1–2 phút để hệ thống cập nhật.</p>
+                  <p id="floorplan-fallback-hint" class="text-[11px] leading-snug">Vui lòng kiểm tra tệp <strong>sơ đồ.png</strong> nằm cùng thư mục với <strong>index.html</strong> trên GitHub và mở bằng link <strong>github.io</strong> (không mở trực tiếp tệp <code>file:///</code> trên máy).</p>
                 </div>
               </div>
             </div>
@@ -891,7 +891,7 @@
 
               <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col items-center text-center space-y-3">
                 <div class="w-44 h-44 bg-white p-2 rounded-xl shadow-md border-2 border-slate-200 flex flex-col items-center justify-center relative group overflow-hidden">
-                  <img src="QR quyên góp.png" alt="Mã QR quyên góp" class="w-full h-full object-contain rounded-lg" />
+                  <img src="QR quyên góp.png" alt="Mã QR quyên góp" onerror="handleUnicodeImgError(this, 'QR quyên góp')" class="w-full h-full object-contain rounded-lg" />
                 </div>
 
                 <div class="w-full space-y-1 text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200">
@@ -1167,7 +1167,27 @@
       }
     }
 
-    /* XỬ LÝ TẢI ẢNH SƠ ĐỒ & LIGHTBOX PHÓNG TO */
+    /* CHUẨN HÓA UNICODE CHO CÁC ẢNH TIẾNG VIỆT KHÁC */
+    function handleUnicodeImgError(img, baseName) {
+      const step = parseInt(img.dataset.retryStep || '0', 10);
+      const variants = [
+        encodeURI(baseName.normalize('NFC') + '.png'),
+        encodeURI(baseName.normalize('NFD') + '.png'),
+        baseName + '.PNG',
+        encodeURI(baseName.normalize('NFD') + '.PNG'),
+        baseName + '.jpg'
+      ];
+      if (step < variants.length) {
+        img.dataset.retryStep = String(step + 1);
+        if (img.getAttribute('src') !== variants[step]) {
+          img.src = variants[step];
+          return;
+        }
+      }
+      img.onerror = null;
+    }
+
+    /* XỬ LÝ TẢI ẢNH SƠ ĐỒ (UNICODE NFC/NFD + DÒ TÌM TỰ ĐỘNG GITHUB API) & LIGHTBOX */
     let floorplanAttempt = 0;
     let floorplanReady = false;
 
@@ -1177,7 +1197,7 @@
       if (badge) badge.classList.remove('hidden');
     }
 
-    function handleFloorplanError(img) {
+    async function handleFloorplanError(img) {
       const baseName = 'sơ đồ';
       const candidates = [
         encodeURI(baseName.normalize('NFC') + '.png'),
@@ -1185,8 +1205,10 @@
         baseName + '.PNG',
         encodeURI(baseName.normalize('NFD') + '.PNG'),
         'Sơ đồ.png',
+        'SƠ ĐỒ.PNG',
         baseName + '.jpg',
-        baseName + '.jpeg'
+        baseName + '.jpeg',
+        baseName + '.webp'
       ];
 
       if (floorplanAttempt < candidates.length) {
@@ -1194,6 +1216,38 @@
         if (img.getAttribute('src') !== nextSrc) {
           img.src = nextSrc;
           return;
+        }
+      }
+
+      // Tự động dò tìm tệp trong thư mục gốc nếu đang chạy trên GitHub Pages
+      if (floorplanAttempt === candidates.length && window.location.hostname.endsWith('.github.io')) {
+        floorplanAttempt++;
+        try {
+          const owner = window.location.hostname.split('.')[0];
+          const repo = window.location.pathname.split('/').filter(Boolean)[0];
+          if (owner && repo) {
+            const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`);
+            if (res.ok) {
+              const files = await res.json();
+              const imageFiles = files.filter(f => f.type === 'file' && /\.(png|jpe?g|webp|gif)$/i.test(f.name));
+              const matched = imageFiles.find(f =>
+                /sơ\s*đồ|so\s*do|sodo|map|tang\s*4|tầng\s*4/i.test(f.name.normalize('NFC'))
+              );
+              if (matched && matched.name) {
+                img.src = encodeURI(matched.name);
+                return;
+              }
+              if (imageFiles.length > 0) {
+                const hintEl = document.getElementById('floorplan-fallback-hint');
+                if (hintEl) {
+                  const fileList = imageFiles.map(f => escapeHtml(f.name)).join(', ');
+                  hintEl.innerHTML = `Không tìm thấy tệp <strong>sơ đồ.png</strong> trên GitHub.<br>Các tệp ảnh hiện có trong thư mục gốc của repo: <strong>${fileList}</strong>`;
+                }
+              }
+            }
+          }
+        } catch (e) {
+          console.warn('Không thể tự động dò tìm tệp trên GitHub:', e);
         }
       }
 
