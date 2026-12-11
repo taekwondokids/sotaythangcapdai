@@ -1921,8 +1921,8 @@
     }
 
     /* TRA CỨU VÕ SINH — API CONFIG */
-    const CHECKIN_API_URL = 'https://script.google.com/macros/s/AKfycbwN7k1gVAFL-UbOA0B3PkwJ2WGINRW-cxYQAA3oIgSWx-cHzBLz1TPVHXDGHlkwo-XjsA/exec';
-    const CHECKIN_API_KEY = 'UGzBsCjZFxgtex8QPSVWmVaMp9A5UjKj';
+    const CHECKIN_API_URL = 'https://script.google.com/macros/s/AKfycbzlbM4KGw-O6rz3tsM8D2T9xjhp8a7KqwQ0PvoPDbdQQSx5m2RmSvQXRZf3Un6DvWe1KQ/exec';
+    const CHECKIN_API_KEY = '0ba148c410fd4833896f29a2d0f42015';
 
     function escapeHtml(v) {
       return String(v == null ? '' : v)
@@ -1958,7 +1958,7 @@
               <h3 class="font-bold text-blue-900 text-xs break-words">${escapeHtml(c.hoTen)}</h3>
             </div>
             <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0">
-              ${escapeHtml(c.dangDuThi || 'Chưa xếp')}
+              ${escapeHtml(c.capDuThi || 'Chưa xếp')}
             </span>
           </div>
           <div class="grid grid-cols-2 gap-1.5 text-xs">
