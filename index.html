@@ -210,12 +210,13 @@
               type="text" 
               id="searchInput"
               placeholder="Nhập SBD, Họ tên hoặc mã VTF ID..."
-              class="w-full pl-9 pr-20 py-2 rounded-lg text-slate-900 text-xs font-medium border border-slate-300 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+              class="w-full pl-9 pr-24 py-2.5 rounded-lg text-slate-900 text-xs font-medium border border-slate-300 focus:outline-none focus:ring-2 focus:ring-yellow-400"
               required
             >
             <button 
               type="submit" 
-              class="absolute right-1 bg-yellow-400 hover:bg-yellow-500 text-blue-950 font-bold text-xs py-2 px-2 rounded-md shadow transition active:scale-95"
+              id="searchBtn"
+              class="absolute right-1 top-1 bottom-1 flex items-center px-3 bg-yellow-400 hover:bg-yellow-500 text-blue-950 font-bold text-xs rounded-md shadow-sm transition active:scale-95 disabled:opacity-60 disabled:cursor-wait"
             >
               Tìm kiếm
             </button>
@@ -1547,6 +1548,11 @@
 
       showSearchBox(searchNotice('Đang tra cứu...'));
 
+      // Khoá nút trong lúc chờ để phụ huynh bấm nhiều lần không gửi nhiều lượt (API có trần lượt/phút)
+      const btn = document.getElementById('searchBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Đang tìm...'; }
+      input.blur(); // điện thoại: cụp bàn phím để thấy kết quả
+
       const url = CHECKIN_API_URL
         + (CHECKIN_API_URL.indexOf('?') !== -1 ? '&' : '?')
         + 'action=search&q=' + encodeURIComponent(query)
@@ -1576,6 +1582,9 @@
         })
         .catch(err => {
           showSearchBox(searchNotice('Lỗi kết nối: ' + (err.message || err), 'error'));
+        })
+        .finally(() => {
+          if (btn) { btn.disabled = false; btn.textContent = 'Tìm kiếm'; }
         });
     }
   </script>
