@@ -4,10 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Sổ Tay Hướng Dẫn Kỳ Thi Thăng Cấp Đai Taekwondo Kids 2026</title>
+  <meta name="description" content="Kỳ thi thăng cấp đai Taekwondo Kids – Chủ nhật 13/12/2026, Cung Thiếu nhi Hà Nội. Tra cứu SBD, sân thi, lịch trình, sơ đồ nhà thi đấu.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://taekwondokids.github.io/sotaythangcapdai/">
+  <meta property="og:title" content="Sổ tay Kỳ thi thăng cấp đai Taekwondo Kids – CN 13/12/2026">
+  <meta property="og:description" content="Tra cứu SBD, sân thi, lịch trình và sơ đồ nhà thi đấu tại Cung Thiếu nhi Hà Nội.">
+  <meta property="og:image" content="https://taekwondokids.github.io/sotaythangcapdai/logo.png">
+  <meta property="og:image:width" content="385">
+  <meta property="og:image:height" content="208">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@1.90.0/dist/umd/lucide.min.js"></script>
   <style>
     body {
       -webkit-tap-highlight-color: transparent;
@@ -206,8 +214,8 @@
             <input 
               type="text" 
               id="searchInput"
-              placeholder="Nhập SBD, Họ tên hoặc mã VTF ID..."
-              class="w-full pl-9 pr-24 py-2.5 rounded-lg text-slate-900 text-xs font-medium border border-slate-300 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+              placeholder="Nhập SBD hoặc họ tên"
+              class="w-full pl-9 pr-24 py-2.5 rounded-lg text-slate-900 text-base sm:text-xs font-medium border border-slate-300 focus:outline-none focus:ring-2 focus:ring-yellow-400"
               required
             >
             <button 
@@ -271,7 +279,7 @@
               </p>
 
               <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 mb-3 shadow-sm">
-                <img src="đường di chuyển.png" alt="Sơ đồ đường di chuyển" onerror="handleUnicodeImgError(this, 'đường di chuyển')" class="w-full h-auto object-cover max-h-[260px]" />
+                <img src="duong-di-chuyen.jpg" alt="Sơ đồ đường di chuyển" loading="lazy" decoding="async" onerror="handleUnicodeImgError(this, 'đường di chuyển')" class="w-full h-auto object-cover max-h-[260px]" />
               </div>
 
               <div class="route-row drive">
@@ -331,7 +339,8 @@
               <div onclick="openMapLightbox()" class="group relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center min-h-[200px] cursor-zoom-in shadow-sm">
                 <img 
                   id="floorplan-img"
-                  src="sơ đồ.png?v=20261211_new" 
+                  src="so-do.jpg?v=20261212" 
+                  loading="lazy" decoding="async"
                   alt="Sơ đồ Nhà thi đấu Tầng 4" 
                   class="w-full h-auto object-contain transition-transform duration-200 group-hover:scale-[1.01]" 
                   onload="handleFloorplanLoad(this)"
@@ -491,7 +500,7 @@
                     <div class="bg-white/90 border border-amber-200 rounded-lg px-2.5 py-2 shadow-sm">
                       <div class="flex items-center gap-2">
                         <span class="text-[11px] font-extrabold text-amber-900 uppercase">Ca 1</span>
-                        <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">08:20</span>
+                        <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">08:30</span>
                       </div>
                       <p class="text-[11px] text-slate-600 mt-1 leading-snug">Dành cho các võ sinh dự thi <strong class="text-slate-800">Cấp 9 – Cấp 5</strong>.</p>
                     </div>
@@ -914,7 +923,7 @@
 
               <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col items-center text-center space-y-3">
                 <div class="w-44 h-44 bg-white p-2 rounded-xl shadow-md border-2 border-slate-200 flex flex-col items-center justify-center relative group overflow-hidden">
-                  <img src="QR quyên góp.png" alt="Mã QR quyên góp" onerror="handleUnicodeImgError(this, 'QR quyên góp')" class="w-full h-full object-contain rounded-lg" />
+                  <img src="QR quyên góp.png" alt="Mã QR quyên góp" loading="lazy" onerror="handleUnicodeImgError(this, 'QR quyên góp')" class="w-full h-full object-contain rounded-lg" />
                 </div>
 
                 <div class="w-full space-y-1 text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200">
@@ -954,7 +963,7 @@
                 Khám phá menu đa dạng với các món ăn và thức uống hấp dẫn tại gian hàng của chúng tôi.
               </p>
               <div class="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm">
-                <img src="menu.png" alt="Menu Đồ ăn Thức uống" class="w-full h-auto object-cover" />
+                <img src="menu.jpg" alt="Menu Đồ ăn Thức uống" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='menu.png'" class="w-full h-auto object-cover" />
               </div>
             </div>
           </div>
